@@ -1,0 +1,9 @@
+node_modules
+req.md
+steps.md
+steps-done.md
+dist/
+.env
+.vercel/
+*.log
+.DS_Store
