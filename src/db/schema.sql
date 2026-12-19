@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS users (
-    id UUID PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(100) NOT NULL CHECK (char_length(btrim(name)) > 0),
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-  id               UUID PRIMARY KEY,
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title            VARCHAR(200)  NOT NULL CHECK (char_length(btrim(title)) > 0),
   description      TEXT          NOT NULL CHECK (char_length(btrim(description)) > 0),
   category         VARCHAR(50)   NOT NULL CHECK (char_length(btrim(category)) > 0),
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
-  id              UUID PRIMARY KEY,
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id        UUID          NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   attendee_id     UUID          NOT NULL REFERENCES users(id),
   tickets_booked  INTEGER       NOT NULL CHECK (tickets_booked > 0),

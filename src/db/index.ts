@@ -18,8 +18,5 @@ export const initDB = async () => {
     console.log("Database connected!!");
   } catch (error) {
     console.log(error);
-    
-  } finally {
-    await pool.end();
   }
 };
