@@ -5,7 +5,7 @@ import { signupSchema } from "./auth.schema.js";
 
 const router = Router();
 
-router.post("/signup", validate({ body: signupSchema }), controller.signup);
+router.post("/signup", validate(signupSchema), controller.signup);
 router.post("/login", controller.login);
 
 export const authRoutes = router;
