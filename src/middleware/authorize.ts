@@ -1,19 +1,17 @@
 import type { NextFunction, Request, Response } from "express";
+import { AppError } from "../utils/AppError.js";
 
 export const authorize = (...allowedRoles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
-      res.status(401).json({
-        message: "Authentication required",
-      });
-      return;
+      throw new AppError(401, "Authentication required");
     }
 
     if (!allowedRoles.includes(req.user.role)) {
-      res.status(403).json({
-        message: "You don't have permission to access this resource",
-      });
-      return;
+      throw new AppError(
+        401,
+        "You don't have permission to access this resource",
+      );
     }
 
     next();
