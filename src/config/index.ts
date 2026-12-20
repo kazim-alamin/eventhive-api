@@ -3,7 +3,7 @@ import path from "path";
 
 dotenv.config({ path: path.join(process.cwd(), ".env") });
 
-const required = ["DATABASE_URL", "JWT_SECRET", "JWT_EXPIRES_IN"] as const;
+const required = ["DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_ACCESS_EXPIRES_IN"] as const;
 
 for (const key of required) {
   if (!process.env[key])

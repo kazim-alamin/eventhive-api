@@ -6,7 +6,12 @@ export const signupSchema = z.object({
     .trim()
     .min(1, "Name is required")
     .max(100, "Name is too long"),
-  email: z.string().trim().max(255).email("Invalid email address"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required")
+    .max(255)
+    .email("Invalid email address"),
   password: z
     .string()
     .min(6, "Password must be at least 6 characters")
