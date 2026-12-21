@@ -14,6 +14,8 @@ export const validate = (
       return next(new AppError(400, "Validation failed"));
     }
 
+    res.locals.validated = result.data;
+
     if (source === "body") {
       req.body = result.data;
     }

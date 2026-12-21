@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse.js";
 import { GetEventsQuery } from "./event.schema.js";
-import { createEvent, getAllEvents } from "./event.service.js";
+import { createEvent, getAllEvents, getEventById } from "./event.service.js";
 
 export const create = async (req: Request, res: Response) => {
   //   console.log(req.user);
@@ -26,5 +26,27 @@ export const getAll = async (req: Request, res: Response) => {
     success: true,
     message: "Events retrieved successfully",
     data: events,
+  });
+};
+
+export const getSingle = async (req: Request, res: Response) => {
+  // console.log(res.locals);
+  const { id } = res.locals.validated;
+
+  const event = await getEventById(id);
+
+  if (!event) {
+    sendResponse(res, {
+      statusCode: 404,
+      success: false,
+      message: "Event not found",
+    });
+  }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event retrieved successfully",
+    data: event,
   });
 };
