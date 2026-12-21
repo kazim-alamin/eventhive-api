@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse.js";
-import { createEvent } from "./event.service.js";
+import { GetEventsQuery } from "./event.schema.js";
+import { createEvent, getAllEvents } from "./event.service.js";
 
 export const create = async (req: Request, res: Response) => {
   //   console.log(req.user);
@@ -12,5 +13,18 @@ export const create = async (req: Request, res: Response) => {
     success: true,
     message: "Event created successfully",
     data: event,
+  });
+};
+
+export const getAll = async (req: Request, res: Response) => {
+  const query = req.query as GetEventsQuery;
+
+  const events = await getAllEvents(query);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Events retrieved successfully",
+    data: events,
   });
 };

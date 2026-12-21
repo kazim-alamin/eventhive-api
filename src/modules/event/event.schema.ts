@@ -24,4 +24,9 @@ export const createEventSchema = z.object({
     ),
 });
 
+export const getEventsSchema = z.object({
+  search: z.string().trim().optional(),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type GetEventsQuery = z.infer<typeof getEventsSchema>;
