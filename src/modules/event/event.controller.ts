@@ -3,6 +3,7 @@ import sendResponse from "../../utils/sendResponse.js";
 import { GetEventsQuery } from "./event.schema.js";
 import {
   createEvent,
+  deleteEvent,
   getAllEvents,
   getEventById,
   updateEvent,
@@ -41,7 +42,7 @@ export const getSingle = async (req: Request, res: Response) => {
   const event = await getEventById(id);
 
   if (!event) {
-    sendResponse(res, {
+    return sendResponse(res, {
       statusCode: 404,
       success: false,
       message: "Event not found",
@@ -56,7 +57,7 @@ export const getSingle = async (req: Request, res: Response) => {
   });
 };
 
-export const update = async (req: Request, res: Response) => {
+export const updateEventController = async (req: Request, res: Response) => {
   // console.log(req.params);
   // console.log(req.user);
 
@@ -68,4 +69,19 @@ export const update = async (req: Request, res: Response) => {
     message: "Event updated successfully",
     data: event,
   });
+};
+
+export const deleteEventController = async (req: Request, res: Response) => {
+  console.log(req.params);
+  console.log(req.user);
+  const result = await deleteEvent(req.params.id, req.user?.userId!);
+
+  if (result.status === 200) {
+    return sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  }
 };

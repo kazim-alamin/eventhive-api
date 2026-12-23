@@ -115,8 +115,6 @@ export const updateEvent = async (
     }
 
     // Authorize user
-    // console.log("Event:", event.organizer_id);
-    // console.log("User:", user.userId);
     if (event.organizer_id !== user.userId) {
       throw new AppError(403, "You can only update events you created.");
     }
@@ -180,4 +178,50 @@ export const updateEvent = async (
     );
 
     return updated.rows[0];
+  });
+
+// Delete Event
+export const deleteEvent = async (id: string, organizerId: string) =>
+  withTransaction(async (client) => {
+    const eventResult = await client.query(
+      `
+        SELECT id, organizer_id
+        FROM events
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [id],
+    );
+
+    if (eventResult.rows.length === 0) {
+      throw new AppError(404, "Event not found.");
+    }
+
+    const event = eventResult.rows[0];
+
+    if (event.organizer_id !== organizerId) {
+      throw new AppError(403, "You can only delete events you created.");
+    }
+
+    const bookingResult = await client.query(
+      `
+        SELECT EXISTS (
+          SELECT 1
+          FROM bookings
+          WHERE event_id = $1
+            AND status = 'confirmed'
+        ) AS has_confirmed_bookings
+      `,
+      [id],
+    );
+
+    const hasBookings = bookingResult.rows[0].has_confirmed_bookings;
+
+    if (hasBookings) {
+      throw new AppError(400, "This event has confirmed bookings.");
+    }
+
+    await client.query(`DELETE FROM events WHERE id = $1`, [id]);
+
+    return { status: 200 };
   });

@@ -12,6 +12,7 @@ import {
 
 const router = Router();
 
+// Create
 router.post(
   "/",
   auth,
@@ -20,20 +21,31 @@ router.post(
   controller.create,
 );
 
+// Get All
 router.get("/", validate(getEventsSchema, "query"), controller.getAll);
 
+// Get Single
 router.get(
   "/:id",
   validate(getEventByIdSchema, "params"),
   controller.getSingle,
 );
 
+// Update
 router.patch(
   "/:id",
   auth,
   authorize("organizer"),
   validate(updateEventSchema),
-  controller.update,
+  controller.updateEventController,
 );
 
+// Delete
+router.delete(
+  "/:id",
+  auth,
+  authorize("organizer"),
+  validate(getEventByIdSchema, "params"),
+  controller.deleteEventController,
+);
 export const eventRoutes = router;
