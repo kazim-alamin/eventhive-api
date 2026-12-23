@@ -7,6 +7,7 @@ import {
   createEventSchema,
   getEventByIdSchema,
   getEventsSchema,
+  updateEventSchema,
 } from "./event.schema.js";
 
 const router = Router();
@@ -25,6 +26,14 @@ router.get(
   "/:id",
   validate(getEventByIdSchema, "params"),
   controller.getSingle,
+);
+
+router.patch(
+  "/:id",
+  auth,
+  authorize("organizer"),
+  validate(updateEventSchema),
+  controller.update,
 );
 
 export const eventRoutes = router;

@@ -11,7 +11,7 @@ export const validate = (
     // console.log(result);
 
     if (!result.success) {
-      return next(new AppError(400, "Validation failed"));
+      return next(new AppError(400, "Validation failed!"));
     }
 
     res.locals.validated = result.data;

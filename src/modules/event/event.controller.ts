@@ -1,7 +1,12 @@
 import { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse.js";
 import { GetEventsQuery } from "./event.schema.js";
-import { createEvent, getAllEvents, getEventById } from "./event.service.js";
+import {
+  createEvent,
+  getAllEvents,
+  getEventById,
+  updateEvent,
+} from "./event.service.js";
 
 export const create = async (req: Request, res: Response) => {
   //   console.log(req.user);
@@ -47,6 +52,20 @@ export const getSingle = async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: "Event retrieved successfully",
+    data: event,
+  });
+};
+
+export const update = async (req: Request, res: Response) => {
+  // console.log(req.params);
+  // console.log(req.user);
+
+  const event = await updateEvent(req.params.id as string, req.user!, req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
     data: event,
   });
 };
