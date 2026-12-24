@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse.js";
-import { createBooking, getUserBookings } from "./booking.service.js";
+import {
+  cancelBooking,
+  createBooking,
+  getUserBookings,
+} from "./booking.service.js";
 
 export const bookEventController = async (req: Request, res: Response) => {
   //   console.log(req.user);
@@ -29,5 +33,16 @@ export const getUserBookingsController = async (
     statusCode: 200,
     message: "Bookings retrieved successfully",
     data: bookings,
+  });
+};
+
+export const cancelBookingController = async (req: Request, res: Response) => {
+  const result = await cancelBooking(req.params.id, req.user?.userId!);
+
+  return sendResponse(res, {
+    success: result.status === 200,
+    statusCode: result.status,
+    message: result.message,
+    data: result.data ?? null,
   });
 };

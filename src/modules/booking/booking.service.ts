@@ -99,3 +99,91 @@ export const getUserBookings = async (userId: string) => {
 
   return result.rows;
 };
+
+export const cancelBooking = async (bookingId: string, attendeeId: string) =>
+  withTransaction(async (client) => {
+    // Find the booking to get its event_id
+    const initialBooking = await client.query(
+      `SELECT event_id
+       FROM bookings
+       WHERE id = $1`,
+      [bookingId],
+    );
+
+    if (initialBooking.rows.length === 0) {
+      throw new AppError(404, "Booking not found.");
+    }
+
+    const eventId = initialBooking.rows[0].event_id;
+
+    // Lock the event and check if it has passed
+    const eventResult = await client.query(
+      `SELECT (date <= NOW()) AS has_passed
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [eventId],
+    );
+
+    if (eventResult.rows.length === 0) {
+      throw new AppError(404, "Booking not found.");
+    }
+
+    // Find and lock the booking
+    const bookingResult = await client.query(
+      `SELECT *
+       FROM bookings
+       WHERE id = $1
+       FOR UPDATE`,
+      [bookingId],
+    );
+
+    if (bookingResult.rows.length === 0) {
+      throw new AppError(404, "Booking not found.");
+    }
+
+    const booking = bookingResult.rows[0];
+
+    // Check booking ownership
+    if (booking.attendee_id !== attendeeId) {
+      throw new AppError(403, "You are not allowed to cancel this booking.");
+    }
+
+    // Check if booking is already cancelled
+    if (booking.status === "cancelled") {
+      throw new AppError(409, "Booking is already cancelled.");
+    }
+
+    // Check if the event has passed
+    if (eventResult.rows[0].has_passed) {
+      throw new AppError(
+        400,
+        "Cannot cancel booking after the event has started.",
+      );
+    }
+
+    // Update booking status
+    const updatedBooking = await client.query(
+      `UPDATE bookings
+       SET status = 'cancelled',
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+      [bookingId],
+    );
+
+    // Return tickets to available seats
+    await client.query(
+      `UPDATE events
+       SET available_seats = available_seats + $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [booking.tickets_booked, eventId],
+    );
+
+    return {
+      status: 200,
+      message: "Booking cancelled successfully",
+      data: updatedBooking.rows[0],
+    };
+  });

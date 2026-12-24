@@ -7,4 +7,9 @@ export const createBookingSchema = z
   })
   .strict();
 
+export const cancelBookingSchema = z.object({
+  id: z.uuid(),
+});
+
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
+export type CancelBookingParams = z.infer<typeof cancelBookingSchema>;
