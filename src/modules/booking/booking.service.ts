@@ -1,0 +1,76 @@
+import { withTransaction } from "../../db/index.js";
+import { AppError } from "../../utils/AppError.js";
+import { CreateBookingInput } from "./booking.schema.js";
+
+export const createBooking = async (
+  attendeeId: string,
+  data: CreateBookingInput,
+) =>
+  withTransaction(async (client) => {
+    // Find and lock the event.
+    const eventResult = await client.query(
+      `
+        SELECT id, organizer_id, date, available_seats, (date <= NOW()) AS has_passed
+        FROM events
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [data.event_id],
+    );
+
+    // Check if the event exists.
+    if (eventResult.rows.length === 0) {
+      throw new AppError(404, "Event not found.");
+    }
+
+    const event = eventResult.rows[0];
+
+    // Prevent organizers from booking their own events.
+    if (event.organizer_id === attendeeId) {
+      throw new AppError(403, "You can not book your own event.");
+    }
+
+    // Check if the event has already passed.
+    if (event.has_passed) {
+      throw new AppError(400, "Event has already passed");
+    }
+
+    // Check available seats.
+    if (event.available_seats < data.tickets_booked) {
+      throw new AppError(400, "Insufficient available seats");
+    }
+
+    // Decrease available seats.
+    await client.query(
+      `
+        UPDATE events
+        SET available_seats = available_seats - $1,
+            updated_at = NOW()
+        WHERE id = $2
+      `,
+      [data.tickets_booked, data.event_id],
+    );
+
+    // Create the booking.
+    const bookingResult = await client.query(
+      `
+        INSERT INTO bookings (
+          event_id,
+          attendee_id,
+          tickets_booked,
+          total_price,
+          status
+        )
+        SELECT id, $2, $3::int, price * $3::int, 'confirmed'
+        FROM events
+        WHERE id = $1
+        RETURNING *
+      `,
+      [data.event_id, attendeeId, data.tickets_booked],
+    );
+
+    return {
+      status: 201,
+      data: bookingResult.rows[0],
+    };
+  });
