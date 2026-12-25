@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch ./src/server.ts",
-    "build": "tsup",
+    "build": "tsup && cp src/db/schema.sql dist/schema.sql",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js"
   },

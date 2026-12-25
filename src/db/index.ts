@@ -28,16 +28,12 @@ export const withTransaction = async <T>(
 };
 
 export const initDB = async () => {
-  try {
-    const sql = await readFile(
-      new URL("./schema.sql", import.meta.url),
-      "utf8",
-    );
+  const sql = await readFile(
+    new URL("./schema.sql", import.meta.url),
+    "utf8",
+  );
 
-    await pool.query(sql);
+  await pool.query(sql);
 
-    console.log("Database connected!!");
-  } catch (error) {
-    console.log(error);
-  }
+  console.log("Database connected!!");
 };

@@ -2,11 +2,11 @@
 
 EventHive is a modular REST API for managing community events and ticket reservations. It supports attendee and organizer roles, public event discovery, seat inventory, booking history, and booking cancellation.
 
-- Live deployment: [Vercel deployment URL](https://vercel.com/)
-- Interview video: [Interview video link](https://youtube.com/)
+✅ GitHub Repo: [GitHub Repo Link](https://github.com/kazim-alamin/eventhive-api) <br/>
+✅ Live Deployment: [Vercel deployment URL](https://eventhive-api-brown.vercel.app) <br/>
+✅ Interview Video: [Interview video link](https://drive.google.com/) <br/>
 
 ## Tech Stack
-
 - Node.js 24
 - TypeScript with strict mode
 - Express 5
@@ -16,7 +16,6 @@ EventHive is a modular REST API for managing community events and ticket reserva
 - Zod for request validation
 
 ## Features
-
 - Attendee and organizer registration
 - JWT authentication
 - Organizer event creation, updates, and deletion
