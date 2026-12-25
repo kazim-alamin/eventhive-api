@@ -8,10 +8,14 @@ export const validate = (
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req[source]);
-    // console.log(result);
 
     if (!result.success) {
-      return next(new AppError(400, "Validation failed!"));
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join(".") || "body",
+        message: issue.message,
+      }));
+
+      return next(new AppError(400, "Validation failed", errors));
     }
 
     res.locals.validated = result.data;

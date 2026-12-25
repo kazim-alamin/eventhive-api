@@ -2,12 +2,11 @@ import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/AppError.js";
 
 const globalErrorHandler = (
-  err: any,
-  req: Request,
+  err: unknown,
+  _req: Request,
   res: Response,
-  next: NextFunction,
+  _next: NextFunction,
 ) => {
-    
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       success: false,
@@ -17,9 +16,17 @@ const globalErrorHandler = (
     return;
   }
 
+  if (err instanceof SyntaxError) {
+    res.status(400).json({
+      success: false,
+      message: "Malformed JSON request body",
+    });
+    return;
+  }
+
   res.status(500).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message: "Internal Server Error",
   });
 };
 
