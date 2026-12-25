@@ -4,7 +4,7 @@ EventHive is a modular REST API for managing community events and ticket reserva
 
 ✅ GitHub Repo: [GitHub Repo Link](https://github.com/kazim-alamin/eventhive-api) <br/>
 ✅ Live Deployment: [Vercel deployment URL](https://eventhive-api-brown.vercel.app) <br/>
-✅ Interview Video: [Interview video link](https://drive.google.com/) <br/>
+✅ Interview Video: [Interview video link](https://drive.google.com/file/d/1Sl7MUxA-bquC94b021QebJRqorDaDc24/view?usp=sharing) <br/>
 
 ## Tech Stack
 
