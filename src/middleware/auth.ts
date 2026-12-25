@@ -7,11 +7,13 @@ import { verifyAccessToken } from "../utils/token.js";
 export const auth = async (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader?.startsWith("Bearer ")) {
+  if (!authHeader) {
     throw new AppError(401, "Authentication required");
   }
 
-  const token = authHeader.slice("Bearer ".length);
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice("Bearer ".length).trim()
+    : authHeader.trim();
 
   if (!token) {
     throw new AppError(401, "Invalid authorization header");

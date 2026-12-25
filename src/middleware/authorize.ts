@@ -9,7 +9,7 @@ export const authorize = (...allowedRoles: string[]) => {
 
     if (!allowedRoles.includes(req.user.role)) {
       throw new AppError(
-        401,
+        403,
         "You don't have permission to access this resource",
       );
     }
