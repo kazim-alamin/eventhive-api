@@ -79,12 +79,10 @@ export const getUserBookings = async (userId: string) => {
   const query = `
     SELECT
       b.id,
-      json_build_object(
-        'id', e.id,
-        'title', e.title,
-        'date', e.date,
-        'location', e.location
-      ) AS event,
+      e.id AS event_id,
+      e.title AS event_title,
+      e.date AS event_date,
+      e.location AS event_location,
       b.tickets_booked,
       b.total_price,
       b.status,
@@ -95,9 +93,31 @@ export const getUserBookings = async (userId: string) => {
     ORDER BY b.created_at DESC
   `;
 
-  const result = await pool.query(query, [userId]);
+  const result = await pool.query<{
+    id: string;
+    event_id: string;
+    event_title: string;
+    event_date: Date;
+    event_location: string;
+    tickets_booked: number;
+    total_price: string;
+    status: "confirmed" | "cancelled";
+    created_at: Date;
+  }>(query, [userId]);
 
-  return result.rows;
+  return result.rows.map((booking) => ({
+    id: booking.id,
+    event: {
+      id: booking.event_id,
+      title: booking.event_title,
+      date: booking.event_date.toISOString(),
+      location: booking.event_location,
+    },
+    tickets_booked: booking.tickets_booked,
+    total_price: booking.total_price,
+    status: booking.status,
+    created_at: booking.created_at.toISOString(),
+  }));
 };
 
 export const cancelBooking = async (bookingId: string, attendeeId: string) =>

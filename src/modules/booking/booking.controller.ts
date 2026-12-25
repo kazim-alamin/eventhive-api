@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { AppError } from "../../utils/AppError.js";
 import sendResponse from "../../utils/sendResponse.js";
 import {
   cancelBooking,
@@ -7,10 +8,11 @@ import {
 } from "./booking.service.js";
 
 export const bookEventController = async (req: Request, res: Response) => {
-  //   console.log(req.user);
-  //   console.log(req.body);
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
 
-  const result = await createBooking(req.user?.id ?? "", req.body);
+  const result = await createBooking(req.user.id, req.body);
 
   if (result.status === 201) {
     return sendResponse(res, {
@@ -26,7 +28,11 @@ export const getUserBookingsController = async (
   req: Request,
   res: Response,
 ) => {
-  const bookings = await getUserBookings(req.user?.id ?? "");
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  const bookings = await getUserBookings(req.user.id);
 
   return sendResponse(res, {
     success: true,
@@ -37,9 +43,13 @@ export const getUserBookingsController = async (
 };
 
 export const cancelBookingController = async (req: Request, res: Response) => {
-  const bookingId = typeof req.params.id === "string" ? req.params.id : "";
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
 
-  const result = await cancelBooking(bookingId, req.user?.id ?? "");
+  const { id: bookingId } = res.locals.validated;
+
+  const result = await cancelBooking(bookingId, req.user.id);
 
   return sendResponse(res, {
     success: result.status === 200,

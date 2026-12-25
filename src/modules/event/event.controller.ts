@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse.js";
+import { AppError } from "../../utils/AppError.js";
 import { GetEventsQuery } from "./event.schema.js";
 import {
   createEvent,
@@ -10,9 +11,11 @@ import {
 } from "./event.service.js";
 
 export const create = async (req: Request, res: Response) => {
-  //   console.log(req.user);
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
 
-  const event = await createEvent(req.body, req.user?.id ?? "");
+  const event = await createEvent(req.body, req.user.id);
 
   sendResponse(res, {
     statusCode: 201,
@@ -58,10 +61,12 @@ export const getSingle = async (req: Request, res: Response) => {
 };
 
 export const updateEventController = async (req: Request, res: Response) => {
-  // console.log(req.params);
-  // console.log(req.user);
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
 
-  const event = await updateEvent(req.params.id as string, req.user!, req.body);
+  const { id } = res.locals.validated;
+  const event = await updateEvent(id, req.user, req.body);
 
   sendResponse(res, {
     statusCode: 200,
@@ -72,12 +77,12 @@ export const updateEventController = async (req: Request, res: Response) => {
 };
 
 export const deleteEventController = async (req: Request, res: Response) => {
-  // console.log(req.params);
-  // console.log(req.user);
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
 
-  const eventId = typeof req.params.id === "string" ? req.params.id : "";
-
-  const organizerId = req.user?.id ?? "";
+  const { id: eventId } = res.locals.validated;
+  const organizerId = req.user.id;
 
   const result = await deleteEvent(eventId, organizerId);
 

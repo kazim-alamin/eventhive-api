@@ -3,7 +3,6 @@ import { AppError } from "../../utils/AppError.js";
 import { AuthUser } from "../auth/auth.types.js";
 import {
   CreateEventInput,
-  GetEventById,
   GetEventsQuery,
   UpdateEventInput,
 } from "./event.schema.js";
@@ -55,7 +54,7 @@ export const getAllEvents = async (query: GetEventsQuery) => {
 };
 
 // Get single event
-export const getEventById = async (id: GetEventById) => {
+export const getEventById = async (id: string) => {
   let sql = `
     SELECT 
       e.id,

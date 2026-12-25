@@ -36,8 +36,8 @@ router.patch(
   "/:id",
   auth,
   authorize("organizer"),
-  validate(getEventByIdSchema, "params"),
   validate(updateEventSchema),
+  validate(getEventByIdSchema, "params"),
   controller.updateEventController,
 );
 
