@@ -1,4 +1,5 @@
 import type { Request, RequestHandler, Response } from "express";
+import { AppError } from "../../utils/AppError.js";
 import { comparePassword } from "../../utils/password.js";
 import sendResponse from "../../utils/sendResponse.js";
 import { generateAccessToken } from "../../utils/token.js";
@@ -16,60 +17,40 @@ export const signup: RequestHandler = async (req, res) => {
 };
 
 export const login = async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body ?? {};
+  const { email, password } = req.body as {
+    email: string;
+    password: string;
+  };
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      email.trim().length === 0 ||
-      password.length === 0
-    ) {
-      res.status(400).json({
-        message: "Email and password are required",
-      });
-      return;
-    }
+  const user = await authService.findUserByEmail(email.trim().toLowerCase());
 
-    const user = await authService.findUserByEmail(email.trim().toLowerCase());
+  if (!user) {
+    throw new AppError(401, "Invalid email or password");
+  }
 
-    if (!user) {
-      res.status(401).json({
-        message: "Invalid email or password",
-      });
-      return;
-    }
+  const isPasswordValid = await comparePassword(password, user.password);
 
-    const isPasswordValid = await comparePassword(password, user.password);
+  if (!isPasswordValid) {
+    throw new AppError(401, "Invalid email or password");
+  }
 
-    if (!isPasswordValid) {
-      res.status(401).json({
-        message: "Invalid email or password",
-      });
-      return;
-    }
+  const token = generateAccessToken({
+    id: user.id,
+    role: user.role,
+  });
 
-    const accessToken = generateAccessToken({
-      id: user.id,
-      role: user.role,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "Login successful",
-      accessToken,
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Login successful",
+    data: {
+      token,
       user: {
         id: user.id,
         name: user.name,
         email: user.email,
         role: user.role,
       },
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      message: "Login failed",
-    });
-  }
+    },
+  });
 };
