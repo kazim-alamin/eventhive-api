@@ -1,6 +1,7 @@
 import { pool, withTransaction } from "../../db/index.js";
 import { AppError } from "../../utils/AppError.js";
 import { CreateBookingInput } from "./booking.schema.js";
+import { GetUserBookings } from "./booking.types.js";
 
 export const createBooking = async (
   attendeeId: string,
@@ -93,17 +94,7 @@ export const getUserBookings = async (userId: string) => {
     ORDER BY b.created_at DESC
   `;
 
-  const result = await pool.query<{
-    id: string;
-    event_id: string;
-    event_title: string;
-    event_date: Date;
-    event_location: string;
-    tickets_booked: number;
-    total_price: string;
-    status: "confirmed" | "cancelled";
-    created_at: Date;
-  }>(query, [userId]);
+  const result = await pool.query<GetUserBookings>(query, [userId]);
 
   return result.rows.map((booking) => ({
     id: booking.id,

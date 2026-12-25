@@ -7,6 +7,7 @@ EventHive is a modular REST API for managing community events and ticket reserva
 ✅ Interview Video: [Interview video link](https://drive.google.com/) <br/>
 
 ## Tech Stack
+
 - Node.js 24
 - TypeScript with strict mode
 - Express 5
@@ -16,18 +17,15 @@ EventHive is a modular REST API for managing community events and ticket reserva
 - Zod for request validation
 
 ## Features
-- Attendee and organizer registration
-- JWT authentication
-- Organizer event creation, updates, and deletion
-- Public event listing and title/description search
-- Ticket booking with seat and event-date validation
-- User booking history
-- Booking cancellation with automatic seat restoration
+
+- **User Authentication**: User registration as attendee and organizer role. User login with JWT authentication.
+- **Events Management**: Organizers can create, update, and delete events. Events listing and title/description search for public.
+- **Tickets Booking**: Tickets booking with seat and event date validation. Show Users bookings with authentication. Booking cancellation with automatic seat restoration.
 
 ## Setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/kazim-alamin/eventhive-api.git
 cd eventhive-api
 npm install
 cp .env.example .env
@@ -387,3 +385,10 @@ PostgreSQL tables:
 - `bookings`
 
 `bookings.event_id` cascades when an event is deleted. Confirmed bookings prevent event deletion.
+
+## Contact Info
+
+If you have any queries regarding this project, feel free to contact me.
+
+- **Email**: [hello.kazimdev@gmail.com](mailto:hello.kazimdev@gmail.com)
+- **Social**: [Linkedin](https://www.linkedin.com/in/kazimalamin/)
