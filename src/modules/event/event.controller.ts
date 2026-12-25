@@ -12,7 +12,7 @@ import {
 export const create = async (req: Request, res: Response) => {
   //   console.log(req.user);
 
-  const event = await createEvent(req.body, req.user.userId);
+  const event = await createEvent(req.body, req.user?.id ?? "");
 
   sendResponse(res, {
     statusCode: 201,
@@ -72,9 +72,14 @@ export const updateEventController = async (req: Request, res: Response) => {
 };
 
 export const deleteEventController = async (req: Request, res: Response) => {
-  console.log(req.params);
-  console.log(req.user);
-  const result = await deleteEvent(req.params.id, req.user?.userId!);
+  // console.log(req.params);
+  // console.log(req.user);
+
+  const eventId = typeof req.params.id === "string" ? req.params.id : "";
+
+  const organizerId = req.user?.id ?? "";
+
+  const result = await deleteEvent(eventId, organizerId);
 
   if (result.status === 200) {
     return sendResponse(res, {

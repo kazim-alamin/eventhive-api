@@ -50,7 +50,7 @@ export const login = async (req: Request, res: Response) => {
     }
 
     const accessToken = generateAccessToken({
-      userId: user.id,
+      id: user.id,
       role: user.role,
     });
 

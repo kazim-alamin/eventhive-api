@@ -115,7 +115,7 @@ export const updateEvent = async (
     }
 
     // Authorize user
-    if (event.organizer_id !== user.userId) {
+    if (event.organizer_id !== user.id) {
       throw new AppError(403, "You can only update events you created.");
     }
 

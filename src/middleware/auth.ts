@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { pool } from "../db/index.js";
+import { Role } from "../modules/auth/auth.types.js";
 import { AppError } from "../utils/AppError.js";
 import { verifyAccessToken } from "../utils/token.js";
 
@@ -24,9 +25,9 @@ export const auth = async (req: Request, res: Response, next: NextFunction) => {
     throw new AppError(401, "Invalid or expired token");
   }
 
-  const result = await pool.query<{ role: string }>(
+  const result = await pool.query<{ role: Role }>(
     `SELECT role FROM users WHERE id = $1`,
-    [decodedUser.userId],
+    [decodedUser.id],
   );
 
   const user = result.rows[0];
